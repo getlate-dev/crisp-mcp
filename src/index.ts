@@ -159,6 +159,11 @@ const tools: Tool[] = [
           description:
             "The nickname to display for the sender (default: 'Support')",
         },
+        avatar: {
+          type: "string",
+          description:
+            "Avatar URL for the sender. Use get_operators to find operator avatar URLs.",
+        },
       },
       required: ["session_id", "content"],
     },
@@ -497,10 +502,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         }
         const messageType = (args?.type as "text" | "note") || "text";
         const nickname = (args?.nickname as string) || "Support";
+        const avatar = args?.avatar as string | undefined;
+
+        const userObj: { nickname: string; avatar?: string } = { nickname };
+        if (avatar) userObj.avatar = avatar;
 
         const result = await crispClient.sendMessage(sessionId, content, {
           type: messageType,
-          user: { nickname },
+          user: userObj,
         });
         return {
           content: [
